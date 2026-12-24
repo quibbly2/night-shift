@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Night shift for two</title>
+<meta name="claude:search" content="A two-player co-operative horror game. One player sits at a night desk with a station map, room records and a manual; the other is inside a dark polar station and can see the rooms. They share a four-letter code, talk by phone or built-in chat, and spot the detail that is wrong. Illustrated dark rooms, a countdown and a hidden-traitor twist, in the spirit of asymmetric bomb-defusal party games.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--room:#141a1b;--case:#c8c0ad;--case2:#aba28d;--caseink:#2b2a25;--scr:#0c2629;--scr2:#12353a;--ink:#d9efe8;--dim:#8fb3ae;--red:#ff6250;--you:#f3d9a4;--head:"Barlow Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--room);color:var(--ink);font:16px/1.5 "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
+h1,h2,h3{font-family:var(--head);line-height:1.05;margin:0}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+.b{background:var(--scr2);border:0;border-radius:6px;min-height:44px;padding:6px 16px}.b:hover:enabled{background:#1b4a50}
+.hot{background:var(--red);color:#1d0a07;font-weight:500}.hot:hover:enabled{background:#ff7d6e}
+.scr{background:var(--scr);border-radius:12px;box-shadow:inset 0 0 0 3px #071719,inset 0 0 50px #0007}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{min-height:100%;position:relative;background:#0b1c26;display:flex;align-items:flex-end;overflow:hidden}
+#home>svg{position:absolute;left:0;top:0;width:100%;height:62vh}
+#home section{position:relative;width:100%;padding:44vh max(6vw,18px) max(5vh,22px);background:linear-gradient(#0b1c2600,#0b1c2600 26vh,#0b1c26 54vh)}
+#home h1{font-size:clamp(42px,8vw,76px);color:#f2f7f4;margin-bottom:12px}
+#home p{max-width:64ch;margin:0 0 14px;color:#cfe0df}
+#code{width:7.2em;font:700 34px/1 var(--head);letter-spacing:.14em;text-align:center;text-transform:uppercase;background:#f2f0e6;color:#1d2526;border:0;border-radius:6px;height:58px;padding:0 6px}
+.codebar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:18px 0}.codebar label{font-weight:500}.codebar small{color:#a5bcbd;font-size:14px;flex:1 1 260px}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;max-width:900px}
+.roles button{text-align:left;border:0;border-radius:10px;padding:16px 20px;min-height:110px}.roles b{display:block;font:700 28px/1.1 var(--head);margin-bottom:6px}
+#asDesk{background:var(--case);color:var(--caseink)}#asField{background:var(--red);color:#230b07}
+.snow{animation:snow 5s linear infinite}@keyframes snow{to{transform:translate(-90px,160px)}}
+.lit,.fig,.fig2{opacity:0}
+</style>
+<div id="home">
+<svg id="scene" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A station on stilts in a snowstorm at night, one window lit">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0b1c26"/><stop offset="1" stop-color="#3a6470"/></linearGradient><linearGradient id="ice" x2="0" y2="1"><stop stop-color="#8fb3b8"/><stop offset="1" stop-color="#3f6a74"/></linearGradient></defs>
+<path fill="url(#sky)" d="M0 0h800v500H0z"/>
+<path fill="#2c525e" d="M0 285Q90 215 190 262T380 232T590 250T800 205V400H0z"/>
+<path fill="#234652" d="M0 310Q160 265 300 300T620 285T800 300V420H0z"/>
+<path fill="url(#ice)" d="M0 330Q200 308 420 326T800 316V500H0z"/>
+<path fill="#2b5561" opacity=".55" d="M170 352Q380 334 650 352L700 372Q420 362 150 370z"/>
+<g stroke="#10242c" stroke-width="7"><path d="M205 290v62M285 290v62M365 290v62M445 290v62M525 290v62M605 290v62"/></g>
+<path fill="#1c3a45" d="M180 232q0-14 14-14h100v80H194q-14 0-14-14z"/><path fill="#284e5a" d="M180 232q0-14 14-14h100v14z"/>
+<path fill="#19343f" d="M300 204h200v94H300z"/><path fill="#284e5a" d="M300 204h200v12H300z"/>
+<path fill="#1c3a45" d="M506 218h112q14 0 14 14v52q0 14-14 14H506z"/><path fill="#284e5a" d="M506 218h112q14 0 14 14H506z"/>
+<path fill="#10242c" d="M294 236h6v46h-6zM500 236h6v46h-6zM586 246h28v52h-28z"/>
+<path stroke="#284e5a" stroke-width="5" fill="none" d="M600 298l44 54M440 204V84M440 104l-34 100M440 104l34 100M420 150h40"/>
+<circle cx="440" cy="82" r="5" fill="#ff6250"/>
+<circle cx="222" cy="258" r="13" fill="#f3d9a4"/><path fill="#f3d9a4" opacity=".16" d="M210 262L120 372H250L234 262z"/>
+<g class="lit" fill="#f3d9a4"><circle cx="262" cy="258" r="13"/><path d="M322 236h34v26h-34zM372 236h34v26h-34zM422 236h34v26h-34zM528 242h34v24h-34z"/><path opacity=".14" d="M318 262L280 380H500L460 262z"/></g>
+<g class="fig" fill="#0c1b21"><circle cx="664" cy="352" r="7"/><path d="M655 361q9-6 18 0l3 24h-6l-1 22h-4l-1-18-2 18h-5l1-22h-6z"/></g>
+<g class="fig2" fill="#0c1b21"><circle cx="712" cy="352" r="7"/><path d="M703 361q9-6 18 0l3 24h-6l-1 22h-4l-1-18-2 18h-5l1-22h-6z"/></g>
+<g class="snow" id="flakes" fill="#e6f2f2"></g>
+</svg>
+<section>
+<h1>Night shift for two</h1>
+<p>One of you is trapped in a sealed polar station and can see the rooms. The other is at a desk 900 kilometres away and knows what the rooms should look like. Something in there builds false rooms, and always gets one detail wrong.</p>
+<p>Don't look at each other's screens. Talk on a phone or video call.</p>
+<div class="codebar"><label for="code">Shift code</label><input id="code" maxlength="4" autocomplete="off" spellcheck="false"><small>Both players need the same code. Read this one to your partner, or type theirs over it.</small></div>
+<div class="roles"><button id="asDesk"><b>Work the desk</b>You have the map, the records and the manual.</button><button id="asField"><b>Go inside</b>You have a torch and your own two eyes.</button></div>
+</section>
+</div>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;font:600 18px/1.2 var(--head)}.bar h2{font-size:24px;margin-right:auto}
+.time{font-variant-numeric:tabular-nums;font-size:24px}.low{color:var(--red)}
+#field{min-height:100%;display:flex;flex-direction:column;background:#081416}
+#field .bar{padding:10px max(16px,2vw);background:#0c1f22}#field .bar button{min-height:44px}
+#view{position:relative;background:#050b0c}#view svg{display:block;width:100%;height:min(56vh,56.25vw)}
+#panel{flex:1;padding:16px max(16px,2vw) 22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:16px 28px;align-content:start;max-width:1240px;width:100%;margin:auto}
+#msg{margin:0 0 14px;max-width:66ch;white-space:pre-line}#msg.bad{color:var(--red)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.acts form{display:flex;gap:8px;flex-wrap:wrap}.acts input{width:7em;background:#f2f0e6;color:#1d2526;border:0;border-radius:6px;min-height:44px;text-align:center;font-size:18px}
+#panel details{color:var(--dim);font-size:14px}#panel summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.papers{background:#f2f0e6;color:#1d2526;border-radius:6px;padding:16px 20px;max-width:440px;margin-bottom:14px}.papers h3{font-size:26px;margin-bottom:8px}.papers p{margin:4px 0}
+.chat{display:flex;flex-direction:column;overflow:hidden;min-height:150px}
+.chat ol{list-style:none;margin:0;padding:12px 16px;flex:1;overflow-y:auto;max-height:230px;font-size:15px}.chat li{margin-bottom:6px;overflow-wrap:anywhere}.chat .me{color:var(--you)}.chat .sys{color:var(--dim)}
+.chat form{display:flex;gap:8px;padding:0 12px 12px}.chat input{flex:1;background:none;border:0;border-bottom:2px solid #3b6a6c;min-height:44px;font-size:16px}
+@media(max-width:640px){.bar{gap:6px 10px;font-size:16px}.bar h2,.time{font-size:20px}.bar .b{padding:4px 9px}}
+@media(max-width:760px){#panel{grid-template-columns:minmax(0,1fr)}}
+.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+</style>
+<main id="field" hidden>
+<div class="bar"><h2 id="fRoom">Bunkroom</h2><span>Shift <span class="cd"></span></span><span id="fLeft" class="time">15:00</span><button class="b mute">Sound on</button><button class="b quit">Leave</button></div>
+<div id="view"></div>
+<div id="panel"><div><p id="msg" aria-live="polite"></p><div id="papers"></div><div id="acts" class="acts"></div><details id="words"><summary>Describe the room in words</summary><p></p></details></div>
+<div class="chat scr"><ol aria-live="polite"></ol><form><input id="fChat" maxlength="180" autocomplete="off" aria-label="Message to the desk" placeholder="Message the desk"><button class="b">Send</button></form></div></div>
+</main>
+
+<style>
+#desk{min-height:100%;padding:clamp(6px,1.6vw,20px)}
+#case{max-width:1240px;margin:auto;background:linear-gradient(var(--case),var(--case2));border-radius:16px;padding:clamp(8px,1.4vw,18px);box-shadow:0 14px 0 -6px #5d574a}
+#case>.bar{color:var(--caseink);margin-bottom:10px}#case>.bar button{background:#e4decf;color:var(--caseink);border-bottom:3px solid #857d6b}#case .low{color:#a3200f}
+#cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#cols>div{display:flex;flex-direction:column;gap:12px}
+#map{padding:12px}#map svg{display:block;width:100%}#map g{cursor:pointer}#map rect{fill:var(--scr2);stroke:#5d8c8b;stroke-width:2}#map .sel rect{stroke:var(--ink);stroke-width:3.5}
+#map text{fill:var(--ink);font:600 17px var(--head);text-anchor:middle;pointer-events:none}
+.sheet{background:#f2f0e6;color:#1d2526;border-radius:6px;padding:16px 20px}.sheet h3{font-size:26px;margin-bottom:8px}.sheet p{margin:0 0 10px}
+.sheet dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;margin:0 0 6px}.sheet dt{color:#58625f}.sheet dd{margin:0;font-weight:500}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{background:#8d8571;color:#17160f;border:0;border-radius:6px;min-height:44px;padding:4px 14px;font:600 18px var(--head)}.tabs [aria-selected=true]{background:#f2f0e6}
+.sym{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 12px}.sym span{background:#dfdac9;border-radius:4px;text-align:center;padding:4px;font-weight:500}.sym b{display:block;font-size:26px;line-height:1.2;font-weight:400}
+.order{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:0;list-style:none}.order li{border-radius:4px;padding:6px 12px;color:#111;font-weight:500}
+.sheet button{background:#d9d3c0;color:#1d2526}.sheet button:hover:enabled{background:#c9c2ab}.sheet .hot{background:var(--red)}
+#notes{width:100%;min-height:76px;background:#f7e9ad;color:#2b2510;border:0;border-radius:4px;padding:10px 14px;font-size:16px;resize:vertical}#notes::placeholder{color:#6f6433}
+@media(max-width:640px){#desk{padding:0}#case{border-radius:0;box-shadow:none;min-height:100vh}#cols{grid-template-columns:minmax(0,1fr)}#map text{font-size:19px}}
+</style>
+<main id="desk" hidden><div id="case">
+<div class="bar"><h2>Night desk</h2><span>Shift <span class="cd"></span></span><span id="dLeft" class="time"></span><button class="b mute">Sound on</button><button class="b quit">Leave</button></div>
+<div id="cols"><div><div id="map" class="scr"></div><div id="rec" class="sheet"></div><textarea id="notes" aria-label="Your notes" placeholder="Your notes"></textarea></div>
+<div><div class="tabs" role="tablist"></div><div id="man" class="sheet" role="tabpanel"></div>
+<div class="chat scr"><ol aria-live="polite"></ol><form><input id="dChat" maxlength="180" autocomplete="off" aria-label="Message to your partner" placeholder="Message the person inside"><button class="b">Send</button></form></div></div></div>
+</div></main>
+
+<script id="engine">
+/* Shared logic. Deal(code) gives both players the same shift from the same code.
+   Field(deal, state?) is what the inside player does. No page access here. */
+const C={red:'#d9503f',blue:'#3f7fc4',white:'#e8ebe4',green:'#4f9a5c',yellow:'#e3bd45',orange:'#e8873a',brown:'#80583a',grey:'#8a9496',black:'#15191a',silver:'#aab6b8'};
+const R={
+bunks:{n:'Bunkroom',x:0,y:1,ex:['galley'],f:[['Bunks',['4','6','8']],['Blankets',['grey','green','brown']],['Window',['round','square']]]},
+galley:{n:'Galley',x:1,y:1,ex:['bunks','lab','stores','junction'],f:[['Chairs',['4','5','6','7']],['Kettle',['red','blue','white','green']],['Fridge',['left of the stove','right of the stove']]]},
+stores:{n:'Stores',x:1,y:2,ex:['galley'],f:[['Shelves',['3','4','5']],['Ladder',['brown','grey','yellow']],['Floor drain',['in the middle','by the door']]]},
+junction:{n:'Junction',x:2,y:1,ex:['galley','radio','gen','lock'],f:[['Wall stripe',['yellow','orange','blue']],['Ceiling lamps',['2','3','4']],['Floor',['metal grating','plain rubber']]]},
+gen:{n:'Generator',x:2,y:2,ex:['junction'],f:[['Fuel tanks',['2','3','4']],['Pipes',['silver','white','green']],['Fan',['above the door','on the left wall']]]},
+lab:{n:'Lab',x:1,y:0,ex:['galley'],f:[['Microscopes',['2','3','4']],['Coat hooks',['4','5','6']],['Sink',['under the window','beside the door']]]},
+radio:{n:'Radio',x:2,y:0,ex:['junction'],f:[['Poster',['ship','bear','mountain']],['Headsets',['1','2','3']],['Chair',['green','brown','blue']]]},
+lock:{n:'Airlock',x:3,y:1,ex:['junction'],f:[['Suits',['2','3','4']],['Bench',['orange','blue','white']],['Door wheel',['red','white','black']]]}};
+const SYM=['▲','●','■','◆','★','✚','∞','☾','Ω','§'],VALVES=['red','yellow','blue','white'],FUSES=['10','16','25','32'];
+const PAPER={dog:['Dog',['Biscuit','Major','Pickle','Duchess']],sister:['Sister',['Ana','Livia','Corina','Dora']],job:['Job before this',['Ferry pilot','Baker','Organ tuner']]};
+const LIMIT=900;
+function rng(s){let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}let a=h>>>0;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const pick=(r,a)=>a[Math.floor(r()*a.length)],mix=(r,a)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},not=(r,a,v)=>pick(r,a.filter(x=>x!=v));
+function Deal(code){const r=rng('shift-'+code),rec={};for(const k in R)rec[k]=R[k].f.map(f=>pick(r,f[1]));
+ const sym=mix(r,SYM),num=n=>Array.from({length:n},()=>Math.floor(r()*10)).join('');
+ const papers={};for(const k in PAPER)papers[k]=pick(r,PAPER[k][1]);
+ return{code,rec,sym,freq:num(4),door:num(3),fuse:pick(r,FUSES),valves:mix(r,VALVES),papers,odd:pick(r,Object.keys(PAPER)),coin:r()<.5,
+  pend:['stores',...mix(r,['gen','lab','radio','lock']).slice(0,3),'galley','junction']}}
+function Field(D,S){
+ S=S||{room:'bunks',prev:null,wrong:null,n:0,pend:[...D.pend],open:false,fuse:null,fitted:false,turn:0,power:false,signal:false,slips:0,copied:false,phase:'play',lost:0,msg:"You wake in the bunkroom. The heating is off and everyone is gone. You were meant to be on the plane in autumn.\nCall the desk. Tell them what you see, and don't touch anything until they say the room is right.",bad:false,end:null};
+ const r=()=>rng(D.code+'-'+S.n++),say=(t,bad)=>{S.msg=t;S.bad=!!bad};
+ const spoil=k=>{const q=r(),i=Math.floor(q()*3);return{i,v:not(q,R[k].f[i][1],D.rec[k][i])}};
+ const seen=()=>D.rec[S.room].map((v,i)=>S.wrong&&S.wrong.i==i?S.wrong.v:v);
+ function enter(k,from){S.prev=from;S.room=k;S.wrong=null;
+  if(S.copied)S.wrong=spoil(k);
+  else if(S.pend.includes(k)&&(S.power||!['galley','junction'].includes(k))){S.pend=S.pend.filter(x=>x!=k);S.wrong=spoil(k)}
+  say({galley:'The galley. Something was cooked here a long time ago.',stores:'Stores. Cold enough to hurt.',junction:'The junction. Four doors.',gen:S.power?'The generator room, loud now.':'The generator room. Diesel and silence.',lab:'The lab. Somebody left in a hurry.',radio:'The radio room. One tired chair.',lock:'The airlock. The storm is on the other side of that door.',bunks:'The bunkroom again.'}[k])}
+ function slip(){S.slips++;S.lost+=45;S.room=S.prev;S.prev=null;S.wrong=null;
+  if(S.slips>1||D.coin){S.copied=true;say("The room closes on your hand. It is warm.\nSomething walks out wearing your coat. That is you now.\nYou want the desk to clear you for the crawler. From here on, every room you see has one detail wrong, and you can't tell which. Do not tell the desk. Listen to what they expect, and learn.",true)}
+  else say("The room closes on your hand. It is warm. You pull free.\nYou are still you. That was a false room, and it cost you 45 seconds. The next one will keep you.",true);return true}
+ const falseRoom=()=>S.wrong&&!S.copied;
+ function act(a,v){if(S.phase!='play')return;S.bad=false;const c=S.room;
+  if(a=='go'){if(v==S.prev&&S.wrong&&!S.copied){S.room=v;S.prev=null;S.wrong=null;return say('You back out the way you came. The door shuts by itself. Behind it, something is putting itself right. It should be safe to go in again.')}
+   if(!R[c].ex.includes(v))return;
+   if(falseRoom())return slip();
+   if(v=='stores'&&!S.open)return say('Stores has a keypad. Three digits. The desk has the code.');
+   if(['lab','radio','lock'].includes(v)&&!S.power)return say('That door is dead without power. The generator is off the junction, and it needs a fuse from stores.');
+   return enter(v,c)}
+  if(falseRoom())return slip();
+  v=String(v??'').replace(/\D/g,'')||v;
+  if(a=='key'&&c=='galley'){if(v==D.door){S.open=true;return say('The light on the stores door goes green.')}S.lost+=10;return say('The keypad buzzes. Wrong code, 10 seconds lost.',true)}
+  if(a=='fuse'&&c=='stores'){S.fuse=v;return say(`You pocket the ${v} amp fuse.`)}
+  if(a=='fit'&&c=='gen'&&S.fuse){if(S.fuse!=D.fuse){const f=S.fuse;S.fuse=null;S.lost+=30;return say(`The ${f} amp fuse pops and dies. Wrong rating, 30 seconds lost. Stores has more.`,true)}S.fitted=true;return say('It fits. Now the four starter valves, in the right order. The desk has the manual.')}
+  if(a=='valve'&&c=='gen'&&S.fitted&&!S.power){if(D.valves[S.turn]!=v){S.turn=0;S.lost+=15;return say('A cough, then nothing. Wrong order, 15 seconds lost. Start again from the first valve.',true)}
+   if(++S.turn<4)return say(`The ${v} valve holds. ${4-S.turn} to go.`);S.power=true;return say('A clatter, then a long rising hum. Light, everywhere. The lab, radio and airlock doors unlock.\nFind the emergency frequency. Osei kept it on the lab whiteboard.')}
+  if(a=='dial'&&c=='radio'){if(v==D.freq){S.signal=true;return say('Static, then a man, half asleep. "Vik Depot. We have a crawler near you. One seat. Get to the airlock."')}S.lost+=15;return say('Only static. Wrong frequency, 15 seconds lost.',true)}
+  if(a=='out'&&c=='lock'&&S.signal){S.phase='papers';return say(S.copied?"Headlights. The desk may open one line of your file and ask you about it.\nThese are your papers. One line is wrong, and you don't know which. Be convincing.":"Headlights. The desk may open one line of your file and ask you about it.\nThese are your papers. Answer honestly, and hope they believe you.")}
+ }
+ const papers=()=>{const p={...D.papers};if(S.copied)p[D.odd]=not(rng(D.code+'-odd'),PAPER[D.odd][1],p[D.odd]);return p};
+ const board=()=>(S.wrong&&!S.copied?[...D.freq].map(d=>(+d+3)%10):[...D.freq].map(Number)).map(d=>D.sym[d]);
+ function verdict(clear){if(S.phase!='papers')return;S.phase='end';S.end=result(clear,S.copied);return S.end}
+ const late=()=>{if(S.phase=='play'){S.phase='end';S.end='late'}};
+ return{S,act,seen,papers,board,verdict,late,falseRoom}}
+const result=(clear,copied)=>copied?(clear?'fooled':'caught'):(clear?'home':'left');
+const ENDS={home:['Home','Dalca is on the crawler, drinking terrible coffee. You both win.'],left:['Left behind','That was the real Dalca. The headlights turn away. You both lose.'],fooled:['A good likeness','The desk cleared the copy. It is looking forward to seeing where everyone lives. The player inside wins.'],caught:['Caught','The desk left the copy on the ice. It waves until the lights are gone. The desk wins.'],late:['Too late','Vik Depot has closed its radio watch. Nobody is coming tonight. You both lose.']};
+</script>
+
+<script>
+{
+const $=i=>document.getElementById(i),q=(s,p=document)=>p.querySelector(s),all=(s,p=document)=>[...p.querySelectorAll(s)];
+const el=(t,o={},...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e};
+const mem={get(){try{return JSON.parse(sessionStorage.getItem('nsduo'))}catch{return null}},set(v){try{sessionStorage.setItem('nsduo',JSON.stringify(v))}catch{}}};
+$('flakes').innerHTML=Array.from({length:110},(_,i)=>`<circle cx="${(i*i*31+i*97)%900}" cy="${(i*89)%680-170}" r="${1+i%3*.7}" opacity="${.35+i%4*.15}"/>`).join('');
+const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPRSTUVWXYZ'[Math.floor(Math.random()*23)]).join('');
+let role=null,D,F,start=0,G={},room=null,joined=null,mine=[],heard={},me={},partner=null,desk;
+
+/* sound */
+let ac,out,noise,muted=false;
+function audio(){if(ac)return;try{ac=new (window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=muted?0:.5;out.connect(ac.destination);
+ noise=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate);const a=noise.getChannelData(0);let l=0;for(let i=0;i<a.length;i++){l=(l+.03*(Math.random()*2-1))/1.03;a[i]=l*3.5}
+ const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=noise;n.loop=true;f.type='lowpass';f.frequency.value=420;g.gain.value=.2;n.connect(f).connect(g).connect(out);n.start();
+ for(const h of[48,48.7]){const s=ac.createOscillator(),v=ac.createGain();s.frequency.value=h;v.gain.value=.09;s.connect(v).connect(out);s.start()}}catch{ac=null}}
+function tone(h,len,vol,type='sine',to){if(!ac)return;const s=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;s.type=type;s.frequency.setValueAtTime(h,t);if(to)s.frequency.exponentialRampToValueAtTime(to,t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.connect(g).connect(out);s.start();s.stop(t+len)}
+all('.mute').forEach(b=>b.onclick=()=>{muted=!muted;audio();if(out)out.gain.value=muted?0:.5;all('.mute').forEach(x=>x.textContent=muted?'Sound off':'Sound on')});
+
+/* room pictures: everything that can be wrong is drawn */
+const rc=(x,y,w,h,f,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${o}/>`,rep=(n,f)=>Array.from({length:+n},(_,i)=>f(i)).join('');
+const door=x=>rc(x,96,112,204,'#122a30')+rc(x+8,104,96,196,'#35565e')+rc(x+8,104,96,10,'#4b727a')+`<circle cx="${x+90}" cy="208" r="6" fill="#c8c0ad"/>`;
+const win=(x,y,round)=>round?`<circle cx="${x+42}" cy="${y+42}" r="46" fill="#c8c0ad"/><circle cx="${x+42}" cy="${y+42}" r="36" fill="#9cc3cb"/>`:rc(x-4,y-4,92,92,'#c8c0ad')+rc(x+6,y+6,72,72,'#9cc3cb');
+const DRAW={
+bunks:([n,b,w])=>rep(n/2,i=>{const x=36+i*142;return rc(x,92,8,212,'#1b2c30')+rc(x+116,92,8,212,'#1b2c30')+[124,226].map(y=>rc(x,y+22,124,10,'#1b2c30')+rc(x+8,y,108,24,C[b])+rc(x+8,y+15,108,9,'#0003')+rc(x+12,y-6,32,14,'#e8ebe4','rx="5"')).join('')})+win(664,104,w=='round')+rc(630,330,104,62,'#5a4634')+rc(630,330,104,10,'#75604a'),
+galley:([n,k,f])=>rc(346,190,120,112,'#59676a')+rc(346,190,120,10,'#7e8e91')+rc(362,226,88,56,'#1c2628')+`<path d="M388 190v-24q18-22 36 0v24z" fill="${C[k]}"/><path d="M424 172l18-10" stroke="${C[k]}" stroke-width="8"/><path d="M392 160q14-30 28 0" fill="none" stroke="#1c2628" stroke-width="5"/>`+(x=>rc(x,92,92,210,'#c9d2cf')+rc(x,168,92,5,'#8d9a98')+rc(x+76,112,6,40,'#6c7a79')+rc(x+76,188,6,60,'#6c7a79'))(f[0]=='l'?232:488)+door(664)+rc(56,120,120,72,'#35565e')+rc(56,120,120,8,'#4b727a')+rc(70,336,660,20,'#a07a52')+rc(70,352,660,10,'#6d5136')+rc(96,362,14,80,'#6d5136')+rc(690,362,14,80,'#6d5136')+rep(n,i=>{const x=400+(i-(n-1)/2)*84-25;return rc(x,372,50,42,'#c98a4b','rx="7"')+rc(x+7,412,7,34,'#8a5c2f')+rc(x+36,412,7,34,'#8a5c2f')}),
+stores:([n,l,d])=>rc(50,60,12,244,'#2a3d41')+rc(430,60,12,244,'#2a3d41')+rep(n,i=>{const y=74+(i+1)*(222/n)-12;return rc(50,y,392,9,'#6c8085')+rep(5,j=>{const h=16+(i*7+j*11)%16;return rc(72+j*74,y-h,44,h,['#80583a','#59676a','#8b7a4b'][(i+j)%3])})})+`<g stroke="${C[l]}" stroke-width="9"><path d="M508 306L536 70M592 306L570 70"/>${rep(6,i=>`<path d="M${512+i*4.5} ${280-i*38}H${588-i*3.5}"/>`)}</g>`+door(660)+(d[0]=='i'?'<ellipse cx="400" cy="385" rx="54" ry="18" fill="#0a1214"/><path d="M364 385h72M376 376h48M376 394h48" stroke="#75898d" stroke-width="4"/>':'<ellipse cx="716" cy="340" rx="54" ry="18" fill="#0a1214"/><path d="M680 340h72M692 331h48M692 349h48" stroke="#75898d" stroke-width="4"/>'),
+junction:([s,n,f])=>(f[0]=='m'?`<g stroke="#0c1719" stroke-width="3">${rep(27,i=>`<path d="M${i*60-400} 450L${i*32-16} 300"/>`)}${rep(6,i=>`<path d="M0 ${312+i*i*5}H800"/>`)}</g>`:rc(0,300,800,150,'#20282a'))+rc(0,176,800,26,C[s])+door(70)+door(344)+door(618)+rep(n,i=>{const x=(i+.5)*800/n;return `<path d="M${x} 0v26" stroke="#10191b" stroke-width="5"/><path d="M${x-34} 48q34-46 68 0z" fill="#c8c0ad"/><ellipse cx="${x}" cy="50" rx="26" ry="8" fill="#f3d9a4"/>`}),
+gen:([n,p,f])=>`<path d="M0 34H610V84H800M0 58H586V108H800" fill="none" stroke="${C[p]}" stroke-width="14"/>`+rep(n,i=>{const x=190+i*106;return rc(x,132,88,172,'#a5492f','rx="22"')+rc(x+10,146,12,140,'#c96a4b','rx="6"')+rc(x+34,120,20,16,'#59676a')})+rc(660,140,112,162,'#122a30')+rc(668,148,96,154,'#35565e')+(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#0f1a1c"/><g fill="#75898d">${rep(4,i=>`<path transform="rotate(${i*90} ${x} ${y})" d="M${x} ${y}q${r*.7} ${-r*.2} ${r*.35} ${-r*.8}z"/>`)}</g><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#c8c0ad" stroke-width="6"/>`)(f[0]=='a'?[716,72,44]:[92,176,58])+rc(120,336,420,84,'#3a4d51')+rc(120,336,420,14,'#5b7277')+rc(150,364,70,34,'#0f1a1c')+rep(4,i=>`<circle cx="${290+i*62}" cy="382" r="20" fill="${C[VALVES[i]]}"/><circle cx="${290+i*62}" cy="382" r="7" fill="#1c2628"/>`),
+lab:([m,h,s],b)=>rc(40,60,270,9,'#80583a')+rep(h,i=>`<path d="M${62+i*(226/(h-1))} 66v20q0 12 11 8" fill="none" stroke="#c8c0ad" stroke-width="6"/>`)+win(350,70,false)+rc(462,50,176,96,'#c8c0ad')+rc(470,58,160,80,'#eef2ee')+`<text x="550" y="112" font-size="34" text-anchor="middle" fill="#a3200f" letter-spacing="6">${b.map(x=>x+'\uFE0E').join('')}</text>`+door(672)+rc(30,250,620,16,'#a9b5b4')+rc(30,266,620,74,'#4d5f63')+rep(m,i=>{const x=52+i*68;return `<path d="M${x} 250h48M${x+12} 248q34-10 22-46" stroke="#1c2628" stroke-width="9" fill="none"/><path d="M${x+14} 178l22 44" stroke="#e8ebe4" stroke-width="14"/>`})+(x=>rc(x,240,84,14,'#e8ebe4')+rc(x+8,254,68,34,'#cfd6d3')+`<path d="M${x+42} 240v-26q0-10 14-10h8" stroke="#75898d" stroke-width="7" fill="none"/>`)(s[0]=='u'?350:556),
+radio:([p,n,c])=>rc(60,56,170,204,'#e9e2cd')+(p=='ship'?'<path d="M76 190h138v54H76z" fill="#3f7fc4"/><path d="M92 176h106l-18 34h-72z" fill="#a3200f"/><path d="M142 176v-88l44 70h-44zM136 176v-66l-34 56h34z" fill="#1d2526"/>':p=='bear'?'<path d="M76 206h138v38H76z" fill="#9cc3cb"/><path d="M96 216v-36q6-36 52-34 14-22 40-14l18 18-16 14q-4 14-14 18v34h-18v-28h-28v28z" fill="#1d2526"/><circle cx="188" cy="146" r="3" fill="#fff"/>':'<path d="M76 244l58-140 26 58 14-24 40 106z" fill="#48616b"/><path d="M134 104l-20 48 14-8 10 12 12-10z" fill="#fff"/>')+rc(280,240,370,16,'#a07a52')+rc(296,256,14,80,'#6d5136')+rc(620,256,14,80,'#6d5136')+rc(400,136,210,104,'#39484b')+rc(400,136,210,10,'#59676a')+rc(420,160,96,30,'#f3d9a4')+'<path d="M470 188l12-26" stroke="#a3200f" stroke-width="4"/><circle cx="564" cy="188" r="26" fill="#15191a"/><path d="M564 188l12-18" stroke="#e8ebe4" stroke-width="4"/>'+rep(n,i=>{const x=284+i*100;return `<path d="M${x+26} 38v14" stroke="#c8c0ad" stroke-width="6"/><path d="M${x} 92q0-42 26-42t26 42" fill="none" stroke="#c8c0ad" stroke-width="7"/>`+rc(x-9,84,18,32,'#15191a','rx="7"')+rc(x+43,84,18,32,'#15191a','rx="7"')})+door(676)+rc(410,272,100,74,C[c],'rx="14"')+rc(400,350,120,22,C[c],'rx="9"')+rc(455,372,10,40,'#1c2628')+rc(420,410,80,8,'#1c2628'),
+lock:([n,b,w])=>rc(40,48,400,9,'#59676a')+rep(n,i=>{const x=54+i*98;return `<path d="M${x+38} 52v16" stroke="#c8c0ad" stroke-width="5"/><circle cx="${x+38}" cy="92" r="26" fill="#d8763a"/><circle cx="${x+38}" cy="94" r="16" fill="#1c3a45"/><path d="M${x+6} 130q32-22 64 0l8 76h-14l-2-34v106h-20v-60h-8v60h-20V172l-2 34H${x-2}z" fill="#d8763a"/>`})+rc(500,40,250,264,'#1b2c30','rx="24"')+rc(516,56,218,248,'#59757c','rx="16"')+`<circle cx="625" cy="180" r="56" fill="none" stroke="${C[w]}" stroke-width="15"/><path d="M625 124v112M569 180h112" stroke="${C[w]}" stroke-width="10"/><circle cx="625" cy="180" r="13" fill="#1b2c30"/>`+rc(70,342,390,24,C[b],'rx="5"')+rc(70,358,390,8,'#0004')+rc(100,366,14,50,'#1c2628')+rc(416,366,14,50,'#1c2628')};
+const SAY=(k,v)=>R[k].f.map((f,i)=>`${f[0]}: ${v[i]}`).join('. ')+'.';
+function drawRoom(){const k=F.S.room,v=F.seen(),lit=F.S.power;
+ $('view').innerHTML=`<svg viewBox="0 0 800 450" role="img" aria-label="${SAY(k,v)}"><defs><radialGradient id="torch" cx=".5" cy=".5" r=".72"><stop offset=".45" stop-color="#050b0c" stop-opacity="0"/><stop offset="1" stop-color="#050b0c" stop-opacity="${lit?.45:.86}"/></radialGradient></defs>${rc(0,0,800,300,lit?'#4a6c73':'#294349')}${rc(0,300,800,150,lit?'#2f474c':'#1b2d31')}${rc(0,296,800,7,'#122227')}${DRAW[k](v,F.board())}${rc(0,0,800,450,'url(#torch)')}</svg>`}
+
+/* inside player */
+const btn=(t,f,c='b')=>el('button',{className:c,textContent:t,onclick:f});
+const ask=(id,label,n,act)=>{const i=el('input',{id,inputMode:'numeric',maxLength:n,autocomplete:'off',ariaLabel:label,placeholder:'0'.repeat(n)}),f=el('form',{},i,el('button',{className:'b hot',textContent:label}));f.onsubmit=e=>{e.preventDefault();if(i.value.trim())doit(act,i.value)};return f};
+function doit(a,v){const s=F.S,slips=s.slips,wasRoom=s.room;F.act(a,v);tone(s.room!=wasRoom?70:520,.12,.12,s.room!=wasRoom?'triangle':'square');
+ if(s.slips>slips){tone(88,1.8,.5,'sawtooth',36);$('view').classList.remove('shake');void $('view').offsetWidth;$('view').classList.add('shake')}else if(s.bad)tone(130,.4,.25,'sawtooth',80);
+ if(a=='valve'&&s.power)tone(40,3,.4,'triangle',92);paintField();share()}
+function paintField(){const S=F.S,A=$('acts'),k=S.room;$('fRoom').textContent=S.phase=='play'?R[k].n:S.phase=='papers'?'Outside':ENDS[S.end][0];
+ $('msg').textContent=S.phase=='end'?ENDS[S.end][1]+(S.end=='late'?'':S.copied?' You were the copy.':' You were the real Dalca.'):S.msg;$('msg').className=S.bad?'bad':'';A.textContent='';$('papers').textContent='';drawRoom();
+ $('words').hidden=S.phase!='play';q('p',$('words')).textContent=SAY(k,F.seen());
+ if(S.phase=='end'){A.append(btn('New shift',again,'b hot'));return save()}
+ if(S.phase=='papers'){$('papers').append(el('div',{className:'papers'},el('h3',{textContent:'Ioana Dalca, maintenance'}),...Object.entries(F.papers()).map(([x,v])=>el('p',{textContent:`${PAPER[x][0]}: ${v}`}))));
+  A.append(btn('The desk cleared me',()=>finish(true),'b hot'),btn('The desk left me',()=>finish(false)));return save()}
+ if(k=='galley'&&!S.open)A.append(ask('door','Enter code',3,'key'));
+ if(k=='stores')FUSES.forEach(f=>A.append(btn(`Take the ${f} amp fuse`,()=>doit('fuse',f),S.fuse==f?'b hot':'b')));
+ if(k=='gen'&&!S.power){if(!S.fitted)A.append(S.fuse?btn(`Fit the ${S.fuse} amp fuse`,()=>doit('fit'),'b hot'):btn('The fuse slot is empty',()=>doit('fit')));else VALVES.forEach(v=>{const b=btn(`Turn ${v}`,()=>doit('valve',v));b.style.cssText=`background:${C[v]};color:#111`;A.append(b)})}
+ if(k=='radio'&&!S.signal)A.append(ask('dial','Tune the radio',4,'dial'));
+ if(k=='lock')A.append(S.signal?btn('Suit up and go out',()=>doit('out'),'b hot'):btn('Nobody is coming yet',()=>{},'b'));
+ A.append(...[S.prev,...R[k].ex.filter(x=>x!=S.prev)].filter(Boolean).map(x=>btn(x==S.prev?`Back out to ${R[x].n.toLowerCase()}`:`Go to ${R[x].n.toLowerCase()}`,()=>doit('go',x))));save()}
+function finish(c){F.verdict(c);tone(110,3,.35,'triangle',38);paintField();share()}
+const left=()=>Math.max(0,LIMIT-F.S.lost-Math.floor((Date.now()-start)/1000)),mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+let last=0;setInterval(()=>{
+ if(role=='field'&&F.S.phase=='play'){const s=left();$('fLeft').textContent=mmss(s);$('fLeft').classList.toggle('low',s<120);if(s<60&&s!=last){last=s;tone(56,.15,.5)}if(!s){F.late();paintField();share()}}
+ if(role=='desk'&&partner?.at){const s=partner.phase=='play'?Math.max(0,partner.left-Math.floor((Date.now()-partner.at)/1000)):partner.left;$('dLeft').textContent=mmss(s);$('dLeft').classList.toggle('low',s<120)}},500);
+
+/* desk player */
+const TABS={start:'Start here',power:'Power',radio:'Radio',file:'Clearance'};
+function paintDesk(){const cx=k=>58+R[k].x*95,cy=k=>34+R[k].y*66,L=[];for(const k in R)for(const j of R[k].ex)if(k<j)L.push(`<path stroke="#5d8c8b" stroke-width="7" d="M${cx(k)} ${cy(k)}L${cx(j)} ${cy(j)}"/>`);
+ $('map').innerHTML=`<svg viewBox="8 6 386 188" role="group" aria-label="Station map">${L.join('')}${Object.keys(R).map(k=>`<g data-k="${k}" tabindex="0" role="button" aria-label="${R[k].n} record" class="${k==desk.sel?'sel':''}"><rect x="${cx(k)-41}" y="${cy(k)-24}" width="82" height="48" rx="5"/><text x="${cx(k)}" y="${cy(k)-3}">${R[k].n}</text>${partner?.room==k&&partner.phase=='play'?`<circle cx="${cx(k)}" cy="${cy(k)+12}" r="6" fill="#f3d9a4"/>`:''}</g>`).join('')}</svg>`;
+ const k=desk.sel;$('rec').replaceChildren(el('h3',{textContent:R[k].n+' record'}),dl(R[k].f.map((f,i)=>[f[0],D.rec[k][i]])));
+ q('.tabs').replaceChildren(...Object.entries(TABS).map(([t,n])=>{const b=btn(n,()=>{desk.tab=t;paintDesk()},'');b.role='tab';b.ariaSelected=String(t==desk.tab);return b}));
+ const M=$('man'),p=(...t)=>t.map(x=>el('p',{textContent:x})),h=t=>el('h3',{textContent:t});
+ if(desk.tab=='start')M.replaceChildren(h('Get Dalca out'),...p('They start in the bunkroom. Get them to describe every room, and click the same room on your map. All three details must match.','If one is wrong, it is a false room. Tell them to back out the way they came, then go in again. If they touch anything in there, it touches back.','The way home: a fuse from stores, start the generator, read the lab whiteboard, tune the radio, go to the airlock.'),dl([['Stores door code',D.door],['Time limit','15 minutes']]));
+ if(desk.tab=='power')M.replaceChildren(h('Starting the generator'),dl([['Fuse from stores',D.fuse+' amp']]),...p('Fit the fuse, then turn the starter valves in this order:'),el('ol',{className:'order'},...D.valves.map(v=>{const l=el('li',{textContent:v});l.style.background=C[v];return l})),...p('Power unlocks the lab, radio and airlock.'));
+ if(desk.tab=='radio')M.replaceChildren(h('Emergency frequency'),...p('Osei wrote it on the lab whiteboard as four symbols. Turn them into digits, in order.'),el('div',{className:'sym'},...D.sym.map((s,i)=>el('span',{},el('b',{textContent:s+'\uFE0E'}),'= '+i))),...p('A false lab shows false symbols. Check the room first.'));
+ if(desk.tab=='file'){if(desk.verdict!=null){const w=partner?.end;M.replaceChildren(h(w?ENDS[w][0]:desk.verdict?'Cleared':'Left on the ice'),...p(w?ENDS[w][1]:'Tell them your decision. Then ask what they really were.'),btn('New shift',again,'b hot'))}
+  else{const go=(t,c,k)=>btn(t,()=>{if(!desk.sure||desk.sure!=t){desk.sure=t;return paintDesk()}desk.verdict=c;desk.sure=null;tone(110,2,.3,'triangle',40);paintDesk();share()},k);
+  M.replaceChildren(h('Who is on the line?'),...p('If someone touches a false room, what comes back may not be them. It sees one wrong detail in every room, even after backing out, and it learns from what you say.','When they are outside, open one line of the file and ask them about it. One line only. A copy has one of the three wrong.'),
+   ...Object.keys(PAPER).map(x=>desk.line==x?dl([[PAPER[x][0],D.papers[x]]]):btn('Open: '+PAPER[x][0].toLowerCase(),()=>{desk.line=x;paintDesk()})).map(b=>{if(desk.line&&b.tagName=='BUTTON')b.disabled=true;b.style.margin='0 8px 10px 0';return b}),
+   ...p('Decide only when they are outside.'),el('div',{className:'acts'},go(desk.sure=='Clear them'?'Clear them':'Clear them',true,'b hot'),go('Leave them',false,'b')),...(desk.sure?p(`Press "${desk.sure}" again to confirm. You can't undo it.`):[]))}}
+ save()}
+const dl=r=>el('dl',{},...r.flatMap(([a,b])=>[el('dt',{textContent:a}),el('dd',{textContent:b})]));
+const sel=e=>{const g=e.target.closest('[data-k]');if(g){desk.sel=g.dataset.k;paintDesk();q(`#map [data-k=${desk.sel}]`).focus({preventScroll:true})}};
+$('map').onclick=sel;$('map').onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();sel(e)}};
+$('notes').oninput=()=>{desk.notes=$('notes').value;save()};
+
+/* the live link: each page shares its own state; nothing is stored */
+const line=(t,c)=>all('.chat ol').forEach(o=>{o.append(el('li',{textContent:t,className:c||''}));o.scrollTop=o.scrollHeight});
+function share(){if(!joined)return;const p={role,chat:mine.slice(-8)};
+ if(role=='field'){const S=F.S;Object.assign(p,{room:S.room,left:left(),phase:S.phase,end:S.end})}else p.verdict=desk.verdict;
+ joined.presence(p).catch(()=>{})}
+function peers({peers:ps}){
+ let there=null,clash=false;for(const p of ps){if(p.sameTab||p.kind=='agent')continue;const d=p.presence||{};if(d.role==role)clash=true;else if(d.role&&(!there||(p.updatedAt||0)>(there[0].updatedAt||0)))there=[p,d];
+  for(const m of Array.isArray(d.chat)?d.chat:[])if(m&&typeof m.t=='string'&&Number.isInteger(m.i)&&m.i>(heard[p.peer]??-1)){heard[p.peer]=m.i;line((d.role=='desk'?'Desk: ':'Dalca: ')+m.t.slice(0,180));tone(620,.08,.08,'square')}}
+ const now=there?'on':clash?'clash':'off';if(now!=me.link){if(now=='on')line('Your partner is connected.','sys');else if(me.link=='on')line('Your partner has disconnected.','sys');else if(now=='clash')line('Someone else with this code picked the same job. One of you should leave and switch.','sys');me.link=now}
+ if(!there)return;const d=there[1];
+ if(role=='desk'){const o=partner,ph=['play','papers','end'].includes(d.phase)?d.phase:'play';partner={room:Object.hasOwn(R,d.room)?d.room:null,left:+d.left||0,at:o&&o.raw==d.left?o.at:Date.now(),raw:d.left,phase:ph,end:Object.hasOwn(ENDS,d.end)?d.end:null};
+  if(!o||o.room!=partner.room||o.phase!=ph||o.end!=partner.end){if(ph=='papers'&&o?.phase!='papers'){desk.tab='file';line('They are outside. Headlights on the ice. Time to decide.','sys')}if(partner.end){desk.tab='file';if(desk.verdict==null)desk.verdict=false}paintDesk()}}
+ else if(typeof d.verdict=='boolean'&&F.S.phase=='papers')finish(d.verdict)}
+async function link(){const code=D.code;line('Looking for your partner. You can start now over a call.','sys');
+ try{room=room||await window.claude?.use?.('room');if(!room)throw 0;const j=await room.join('ns-'+code.toLowerCase());if(!role||D.code!=code)return j.leave();joined=j;j.onPeers(peers,()=>{joined=null;line('Chat has dropped. Carry on over your call.','sys')});share()}
+ catch{line("Chat isn't available here, so play over a phone or video call. The game works the same.",'sys');all('.chat form').forEach(f=>f.hidden=true)}}
+all('.chat form').forEach(f=>f.onsubmit=e=>{e.preventDefault();const i=q('input',f),t=i.value.trim();if(!t)return;if(!joined)return line('Not connected yet.','sys');mine.push({i:mine.length?mine.at(-1).i+1:0,t});line('You: '+t,'me');i.value='';share()});
+setInterval(()=>{if(role=='field'&&joined)share()},5000);
+
+const pack=()=>role?{code:D.code,role,start,S:F?.S,desk}:{};
+const save=()=>mem.set(pack());
+function begin(code,as,old){role=as;D=Deal(code);partner=null;mine=[];heard={};me={};start=old?.start||Date.now();F=as=='field'?Field(D,old?.S):null;desk=old?.desk||{sel:'bunks',tab:'start',line:null,verdict:null,sure:null,notes:''};
+ $('home').hidden=true;$('field').hidden=as!='field';$('desk').hidden=as!='desk';all('.cd').forEach(c=>c.textContent=code);all('.chat ol').forEach(o=>o.textContent='');$('dLeft').textContent='';$('notes').value=desk.notes;
+ as=='field'?paintField():paintDesk();scrollTo(0,0);link()}
+function leave(){joined?.leave?.().catch?.(()=>{});joined=null;role=null;F=null;mem.set({});$('home').hidden=false;$('field').hidden=$('desk').hidden=true}
+function again(){leave();$('code').value=newCode()}
+all('.quit').forEach(b=>b.onclick=()=>{if(b.dataset.sure||F?.S.phase=='end'){b.textContent='Leave';delete b.dataset.sure;return leave()}b.dataset.sure=1;b.textContent='Leave for good?';setTimeout(()=>{b.textContent='Leave';delete b.dataset.sure},3000)});
+$('code').value=newCode();$('code').oninput=()=>{$('code').value=$('code').value.toUpperCase().replace(/[^A-Z]/g,'')};$('code').onfocus=()=>$('code').select();
+const pickRole=r=>{const c=$('code').value;if(c.length!=4){$('code').focus();return}audio();begin(c,r)};
+$('asDesk').onclick=()=>pickRole('desk');$('asField').onclick=()=>pickRole('field');
+const hot=window.claude?.hot;hot?.snapshot?.(pack);
+const boot=x=>{const o=x?.role?x:mem.get();if(o?.role&&/^[A-Z]{4}$/.test(o.code))begin(o.code,o.role,o)};hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>
