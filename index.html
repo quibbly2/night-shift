@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Night shift</title>
+<meta name="claude:search" content="A playable horror text adventure set in one night. The player is a remote operator typing instructions to a trapped worker in a sealed polar station, comparing what she describes with a map and room records. Looks like an old putty-coloured computer terminal with a station map and a snowy camera feed. Interactive fiction in the spirit of Zork, with sound and several endings.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--room:#141a1b;--case:#c8c0ad;--case2:#aba28d;--caseink:#2b2a25;--scr:#0c2629;--scr2:#12353a;--ink:#d9efe8;--dim:#86aba6;--red:#ff6250;--you:#f3d9a4}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--room);color:var(--ink);font:16px/1.55 "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#intro{position:fixed;inset:0;z-index:5;background:#0b1c26;display:flex;align-items:flex-end;overflow:auto}
+#intro>svg{position:absolute;left:0;top:-17%;width:100%;height:100%}
+#intro section{position:relative;width:100%;padding:90px max(6vw,18px) max(5vh,22px);background:linear-gradient(#0b1c2600,#0b1c26e6 34%,#0b1c26)}
+#intro h1{font:700 clamp(46px,9vw,84px)/.95 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 12px;color:#f2f7f4}
+#intro p{max-width:60ch;margin:0 0 14px;color:#cfe0df}
+#intro .go{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+.big{background:var(--red);color:#1d0a07;border:0;border-radius:6px;padding:12px 22px;min-height:48px;font-weight:500}
+.big.alt{background:none;color:var(--ink);border:2px solid #7f9c9f}
+#intro small{color:#a5bcbd;font-size:14px}
+.snow{animation:snow 5s linear infinite}
+@keyframes snow{to{transform:translate(-90px,160px)}}
+.lit,.fig,.fig2{opacity:0}.power .lit{opacity:1}.one .fig{opacity:1}.two .fig,.two .fig2{opacity:1}
+</style>
+<div id="intro">
+<svg id="scene" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A station on stilts in a snowstorm at night, one window lit">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0b1c26"/><stop offset="1" stop-color="#3a6470"/></linearGradient><linearGradient id="ice" x2="0" y2="1"><stop stop-color="#8fb3b8"/><stop offset="1" stop-color="#3f6a74"/></linearGradient></defs>
+<path fill="url(#sky)" d="M0 0h800v500H0z"/>
+<path fill="#2c525e" d="M0 285Q90 215 190 262T380 232T590 250T800 205V400H0z"/>
+<path fill="#234652" d="M0 310Q160 265 300 300T620 285T800 300V420H0z"/>
+<path fill="url(#ice)" d="M0 330Q200 308 420 326T800 316V500H0z"/>
+<path fill="#2b5561" opacity=".55" d="M170 352Q380 334 650 352L700 372Q420 362 150 370z"/>
+<g stroke="#10242c" stroke-width="7"><path d="M205 290v62M285 290v62M365 290v62M445 290v62M525 290v62M605 290v62"/></g>
+<path fill="#1c3a45" d="M180 232q0-14 14-14h100v80H194q-14 0-14-14z"/><path fill="#284e5a" d="M180 232q0-14 14-14h100v14z"/>
+<path fill="#19343f" d="M300 204h200v94H300z"/><path fill="#284e5a" d="M300 204h200v12H300z"/>
+<path fill="#1c3a45" d="M506 218h112q14 0 14 14v52q0 14-14 14H506z"/><path fill="#284e5a" d="M506 218h112q14 0 14 14H506z"/>
+<path fill="#10242c" d="M294 236h6v46h-6zM500 236h6v46h-6zM586 246h28v52h-28z"/>
+<path stroke="#284e5a" stroke-width="5" fill="none" d="M600 298l44 54M440 204V84M440 104l-34 100M440 104l34 100M420 150h40"/>
+<circle cx="440" cy="82" r="5" fill="#ff6250"/>
+<circle cx="222" cy="258" r="13" fill="#f3d9a4"/><path fill="#f3d9a4" opacity=".16" d="M210 262L120 372H250L234 262z"/>
+<g class="lit" fill="#f3d9a4"><circle cx="262" cy="258" r="13"/><path d="M322 236h34v26h-34zM372 236h34v26h-34zM422 236h34v26h-34zM528 242h34v24h-34z"/><path opacity=".14" d="M318 262L280 380H500L460 262z"/></g>
+<g class="fig" fill="#0c1b21"><circle cx="664" cy="352" r="7"/><path d="M655 361q9-6 18 0l3 24h-6l-1 22h-4l-1-18-2 18h-5l1-22h-6z"/></g>
+<g class="fig2" fill="#0c1b21"><circle cx="712" cy="352" r="7"/><path d="M703 361q9-6 18 0l3 24h-6l-1 22h-4l-1-18-2 18h-5l1-22h-6z"/></g>
+<g class="snow" id="flakes" fill="#e6f2f2"></g>
+</svg>
+<section>
+<h1>Night shift</h1>
+<p>You work the night desk for a polar station 900 kilometres away. You have a phone line, a map, and a record of every room.</p>
+<p>At ten past two, someone who should have left in autumn picks up the phone. Type to talk her out. Believe the record.</p>
+<div class="go"><button class="big" id="start">Answer the call</button><button class="big alt" id="resume" hidden>Continue last shift</button><small>About 10 minutes. Best with sound, in the dark.</small></div>
+</section>
+</div>
+
+<style>
+#desk{height:100%;padding:clamp(6px,1.6vw,20px);display:flex}
+#case{flex:1;max-width:1240px;margin:auto;height:100%;max-height:860px;background:linear-gradient(var(--case),var(--case2));border-radius:16px;padding:clamp(8px,1.4vw,18px);display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) clamp(240px,33%,370px);gap:10px 14px;box-shadow:0 18px 0 -6px #5d574a,0 30px 40px #000a}
+#case header{grid-column:1/-1;display:flex;align-items:center;gap:8px 18px;color:var(--caseink);font:600 18px/1.2 "Barlow Condensed","Arial Narrow",sans-serif}
+#case h2{font:700 24px/1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 auto 0 0}
+#case header button{background:#e4decf;border:0;border-bottom:3px solid #857d6b;border-radius:6px;min-height:44px;padding:4px 14px;color:var(--caseink)}
+#clock{font-variant-numeric:tabular-nums}
+.scr{background:var(--scr);border-radius:12px;box-shadow:inset 0 0 0 3px #071719,inset 0 0 50px #0007}
+#term{display:flex;flex-direction:column;overflow:hidden}
+#log{flex:1;overflow-y:auto;padding:18px clamp(14px,2vw,26px) 8px;overscroll-behavior:contain}
+#log p{margin:0 0 12px;max-width:66ch;white-space:pre-line;overflow-wrap:anywhere}
+#log b{font-weight:500;color:var(--dim)}
+#log .s{color:var(--dim)}#log .y{color:var(--you)}#log .r{color:var(--red)}#log .i{font-style:italic;color:#b7cfcb}
+#log h3{font:700 36px/1.05 "Barlow Condensed","Arial Narrow",sans-serif;margin:22px 0 8px;color:#fff}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:6px clamp(14px,2vw,26px);scrollbar-width:none}
+#chips button{flex:none;background:var(--scr2);border:0;border-radius:6px;min-height:44px;padding:4px 14px;font-size:14px}
+#chips button:hover{background:#1b4a50}
+form{display:flex;align-items:center;gap:10px;padding:6px clamp(14px,2vw,26px) 14px;color:var(--you)}
+#say{flex:1;background:none;border:0;border-bottom:2px solid #3b6a6c;min-height:44px;font-size:16px;color:var(--you);border-radius:0}
+#say:focus{outline:0;border-color:var(--you)}#say::placeholder{color:#7d9d98}
+form button{background:var(--you);color:#241a08;border:0;border-radius:6px;min-height:44px;padding:0 16px}
+aside{display:flex;flex-direction:column;gap:12px;overflow:hidden}
+#cam{height:26%;flex:none;overflow:hidden;position:relative;border-radius:12px;background:#0b1c26}#cam svg{width:100%;height:100%;display:block}
+#cam span{position:absolute;left:12px;bottom:8px;font-size:13px;color:#e6f2f2}
+#map{padding:10px;flex:none}#map svg{display:block;width:100%}
+#map g{cursor:pointer}#map rect{fill:var(--scr2);stroke:#5d8c8b;stroke-width:2}#map .off rect{stroke-dasharray:5 5;fill:none}#map .sel rect{stroke:var(--ink);stroke-width:3}
+#map text{fill:var(--ink);font:600 17px "Barlow Condensed","Arial Narrow",sans-serif;text-anchor:middle;pointer-events:none}
+#file{flex:1;padding:14px 18px;overflow-y:auto;font-size:14px}
+#file h3{font:700 22px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 8px}
+#file dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px}#file dt{color:var(--dim)}#file dd{margin:0}
+#file p{margin:10px 0 0;color:var(--dim)}
+.throb{animation:throb 1.6s infinite}@keyframes throb{50%{opacity:.35}}
+@media(max-width:640px){
+#desk{padding:0}#case{border-radius:0;max-height:none;grid-template:auto auto minmax(0,1fr)/minmax(0,1fr);gap:8px;box-shadow:none}
+aside{flex-direction:row;grid-row:2;gap:8px;height:150px}#cam{display:none}#map{flex:1.15;padding:6px;display:flex;align-items:center}#map text{font-size:21px}#file{flex:1;padding:8px 10px;font-size:13px;line-height:1.35}#file h3{font-size:18px;margin-bottom:4px}#file dl{gap:2px 8px}#file p{display:none}
+#case h2{font-size:20px}#case header{gap:10px;font-size:16px}#log{padding-top:12px}#log p{margin-bottom:9px;font-size:15px;line-height:1.45}
+}
+</style>
+<main id="desk" inert><div id="case">
+<header><h2>Night shift</h2><span id="clock">02:10</span><span id="heat">Sensors off</span><button id="mute" aria-pressed="false">Sound on</button></header>
+<div id="term" class="scr">
+<div id="log" tabindex="0" aria-label="Call transcript"></div>
+<div id="live" class="sr" aria-live="polite"></div>
+<div id="chips"></div>
+<form id="f"><span aria-hidden="true">&gt;</span><input id="say" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="What do you tell her?" placeholder="Tell her what to do"><button>Send</button></form>
+</div>
+<aside><div id="cam"><span>Mast camera</span></div><div id="map" class="scr"></div><div id="file" class="scr"></div></aside>
+</div></main>
+
+<script id="engine">
+/* The whole game as plain logic: Game(seed).step(text) returns the lines to show.
+   Line kinds: d Dalca, s system, r alarm, i narration, 1/2 the two voices, h ending title. */
+const ROOMS={
+bunks:{n:'Bunkroom',re:/bunk|bedroom|dorm/,x:0,y:1,ex:{east:'galley'},open:'Bunkroom.',f:[
+ ['Bunks',/bunk|bed/,['four','six','eight'],v=>`There are ${v} bunks.`],
+ ['Blankets',/blanket/,['grey','green','brown'],v=>`Blankets are ${v}, all folded.`],
+ ['Window',/window|porthole/,['round','square'],v=>`One ${v} window, iced over.`]]},
+galley:{n:'Galley',re:/galley|kitchen|canteen/,x:1,y:1,ex:{west:'bunks',east:'junction',north:'lab',south:'stores'},open:'Galley.',f:[
+ ['Chairs',/chair|seat/,['four','five','six','seven'],v=>`One long table with ${v} chairs.`],
+ ['Kettle',/kettle/,['red','blue','white','green'],v=>`The ${v} kettle's on the stove.`],
+ ['Fridge',/fridge|freezer/,['left of the stove','right of the stove'],v=>`Fridge is ${v}.`]]},
+stores:{n:'Stores',re:/stores?\b|storage|storeroom|stockroom/,x:1,y:2,ex:{north:'galley'},open:'Stores. Cold enough to hurt.',f:[
+ ['Shelves',/shel/,['three','four','five'],v=>`I count ${v} rows of shelves.`],
+ ['Ladder',/ladder/,['wooden','steel','yellow plastic'],v=>`There's a ${v} ladder against the back wall.`],
+ ['Drain',/drain/,['in the centre','by the door'],v=>`Floor drain ${v}.`]]},
+junction:{n:'Junction',re:/junction|corridor|hall/,x:2,y:1,ex:{west:'galley',north:'radio',south:'gen',east:'lock'},open:'Junction.',f:[
+ ['Wall stripe',/stripe|line|wall/,['yellow','orange','blue'],v=>`The stripe along the wall is ${v}.`],
+ ['Ceiling lamps',/lamp|light/,['two','three','four'],v=>`${v[0].toUpperCase()+v.slice(1)} lamps in the ceiling.`],
+ ['Floor',/floor/,['steel grating','black rubber'],v=>`Floor's ${v}.`]]},
+gen:{n:'Generator',re:/generator|\bgen\b|power room|engine/,x:2,y:2,ex:{north:'junction'},open:'Generator room. It stinks of diesel.',f:[
+ ['Fuel tanks',/tank/,['two','three','four'],v=>`I can see ${v} fuel tanks.`],
+ ['Pipe wrap',/pipe|wrap/,['silver','white','black'],v=>`Pipes are wrapped in ${v}.`],
+ ['Fan',/\bfan/,['above the door','on the far wall'],v=>`Big dead fan ${v}.`]]},
+lab:{n:'Lab',re:/\blab/,x:1,y:0,ex:{south:'galley'},open:"Lab. Somebody left in a hurry.",f:[
+ ['Microscopes',/scope/,['two','three','five'],v=>`${v[0].toUpperCase()+v.slice(1)} microscopes on the bench.`],
+ ['Coat hooks',/hook|coat/,['four','five','six'],v=>`A rail with ${v} coat hooks.`],
+ ['Sink',/sink/,['under the window','beside the door'],v=>`Sink ${v}.`]]},
+radio:{n:'Radio',re:/radio|comms/,x:2,y:0,ex:{south:'junction'},open:'Radio room. Tiny.',f:[
+ ['Wall map',/\bmap|poster/,['Norway','Chile','Canada'],v=>`There's a wall map of ${v}.`],
+ ['Headsets',/headset|headphone/,['one','two','three'],v=>`${v[0].toUpperCase()+v.slice(1)} headset${v=='one'?'':'s'} on the hook.`],
+ ['Chair',/chair|seat|stool/,['green','brown','black'],v=>`One ${v} chair, very tired.`]]},
+lock:{n:'Airlock',re:/airlock|air lock|\block\b/,x:3,y:1,ex:{west:'junction'},open:"Airlock. I can hear the storm through the door.",f:[
+ ['Suits',/suits\b/,['two','three','four'],v=>`${v[0].toUpperCase()+v.slice(1)} suits on the rack.`],
+ ['Bench',/bench/,['orange','blue','grey'],v=>`The bench is ${v}.`],
+ ['Door wheel',/wheel|handle/,['red','white','black'],v=>`Outer door has a ${v} wheel.`]]}};
+const END={morning:'Morning',guest:'The guest',both:'Two aboard',empty:'Empty crawler',copy:'A good likeness',late:'Too late'};
+
+function Game(seed){
+ let r=seed>>>0;const rnd=()=>{r=(r*1664525+1013904223)%4294967296;return r/4294967296};for(let i=0;i<9;i++)rnd();
+ const pick=a=>a[Math.floor(rnd()*a.length)],mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ const rec={};for(const k in ROOMS)rec[k]=ROOMS[k].f.map(f=>pick(f[2]));
+ const digits=()=>String(1000+Math.floor(rnd()*9000));
+ const code=digits();let bad=digits();while(bad==code)bad=digits();
+ const other=(a,v)=>pick(a.filter(x=>x!=v));
+ const L={dog:['Biscuit','Major','Pickle','Duchess'],sister:['Ana','Livia','Corina','Dora'],job:['drove a ferry','ran a bakery','fixed church organs']};
+ const me={},it={};for(const k in L){me[k]=pick(L[k]);it[k]=other(L[k],me[k])}
+ const learn=mix(['dog','sister','job']);
+ const pend=new Set(['stores',...mix(['gen','lab','radio','lock']).slice(0,2),pick(['galley','junction'])]);
+ const S={room:'bunks',prev:null,t:130,slips:0,fuse:false,open:false,power:false,signal:false,cp:null,seen:{},fin:false,real:rnd()<.5?1:2,asks:3,used:{},end:null,told:null,wait:null,second:null,turns:0,caught:0,rec,code};
+ let out;const o=(k,...t)=>t.forEach(x=>out.push([k,x])),d=(...t)=>o('d',...t);
+ const val=i=>S.cp&&S.cp.i==i?S.cp.v:rec[S.room][i];
+ const fact=i=>ROOMS[S.room].f[i][3](val(i));
+ const finish=(id,...t)=>{S.end=id;S.second=null;out.push(['h',END[id]]);o('i',...t)};
+
+ function extras(){
+  const c=S.room,fake=S.cp;
+  if(c=='galley')return S.seen.note?'':"There's a note taped to the fridge.";
+  if(c=='stores')return S.fuse&&!fake?'Fuse box is empty now.':"There's a box of fuses, one left.";
+  if(c=='gen')return S.power&&!fake?'Generator is running. Lovely ugly noise.':'The generator is off. The fuse slot is empty.';
+  if(c=='lab')return `Whiteboard says "Emergency band ${fake?bad:code}". There's a notebook too.`;
+  if(c=='radio')return S.signal&&!fake?'Radio is still lit.':'The radio wants a four-digit frequency.';
+  if(c=='bunks')return S.seen.photo?'':"There's a photo on the floor.";
+  if(c=='lock')return S.signal?'I could suit up.':'No point suiting up until someone is coming.';
+  return ''}
+ function describe(all){
+  let ids=[0,1,2];
+  if(!all){const first=!S.seen['d'+S.room]&&S.room!='junction';
+   const must=S.cp&&(S.room=='stores'||S.room=='galley'||S.room=='junction');
+   if(!(S.room=='stores'&&first)){let skip=Math.floor(rnd()*3);if(must&&skip==S.cp.i)skip=(skip+1)%3;ids=ids.filter(i=>i!=skip)}
+  }
+  S.seen['d'+S.room]=1;
+  const hidden=S.cp&&!ids.includes(S.cp.i);
+  d([all?'Okay, slowly.':ROOMS[S.room].open,...ids.map(fact),extras(),hidden?"Something's bothering me. I can't say what.":''].filter(Boolean).join(' '));
+  if(S.cp&&S.told===true&&!all)d('Check that against your record for me?')}
+ function arrive(k,from){
+  S.prev=from;S.room=k;S.cp=null;const first=!S.seen[k];S.seen[k]=1;
+  if(pend.has(k)&&((k!='galley'&&k!='junction')||S.power)){pend.delete(k);const i=Math.floor(rnd()*3);S.cp={i,v:other(ROOMS[k].f[i][2],rec[k][i])}}
+  describe();
+  if(k=='galley'&&first)d(`Six of us used to eat here. Seven with ${me.dog}. My dog. I wasn't allowed to bring a dog. I brought a dog.`,"They flew home in autumn with the others. I was meant to be on that plane. I remember packing.");
+  if(k=='junction'&&first)d(`I ${me.job} before this, you know. Nobody ever went missing doing that.`);
+  if(k=='stores'&&S.cp&&!S.seen.nudge){S.seen.nudge=1;o('s','The record for the room she is in is on your desk. Compare it with what she says.')}}
+ function slip(why){
+  S.slips++;S.t+=6;const back=S.prev;
+  o('i',why);
+  if(S.slips==1)d('It was warm. The wall was WARM. It moved like it was making room for me.',"I'm out. I'm back where I was. That was not the room. Please check, before you tell me to touch things.");
+  else if(S.slips==2){d("It had hold of my sleeve. It said something. It said it in my voice.","I'm out, I'm out. I don't think I get another one.");o('r','Line noise detected. A second carrier is present on this call.')}
+  else{o('d',"Oh. No, it's fine.","It's actually fine in here.");return finish('copy',"Her breathing stops being nervous. Then it stops being breathing, and is only the sound of it, repeated.","\"Tell me about your desk,\" she says. \"How many chairs?\"","Something touched her in a room that was not there, and it learned the rest.")}
+  S.cp=null;S.room=back;S.prev=null}
+ function retreat(){
+  if(S.cp){const [i,v]=[S.cp.i,S.cp.v],k=S.room,f=ROOMS[k].f[i];S.room=S.prev;S.prev=null;S.cp=null;S.caught++;S.t+=3;
+   d(pick(["Backing out. Not turning round.","Going. I'm going."]));
+   o('i',S.caught==1?`The door shuts behind her by itself. When she looks through the glass, the ${f[0].toLowerCase()} detail she gave you has changed. It matches your record now.`:'Behind the door, something puts itself right.');
+   d(S.caught==1?`You knew. You knew that wasn't it. So that's what the note means. Okay. I'm in the ${ROOMS[S.room].n.toLowerCase()}. It should be safe to try again.`:`That's ${S.caught}. I'm in the ${ROOMS[S.room].n.toLowerCase()} again. Try the ${ROOMS[k].n.toLowerCase()} once more?`);return}
+  if(!S.prev){d("I'm not sure which way you mean. Name a room?");return}
+  S.t+=4;d("If you say so.");arrive(S.prev,S.room)}
+ function go(k){
+  const c=S.room;
+  if(k==c)return d(`I'm in the ${ROOMS[c].n.toLowerCase()} now.`);
+  if(S.cp){if(k==S.prev)return retreat();S.t+=4;return slip('She takes three steps further in. The far door is painted on.')}
+  let q=[[k]],seen=new Set([k]),step=k;
+  while(q.length){const p=q.shift(),h=p[0];if(Object.values(ROOMS[c].ex).includes(h)){step=h;break}for(const n of Object.values(ROOMS[h].ex))if(!seen.has(n)){seen.add(n);q.push([n,...p])}}
+  if(step=='stores'&&!S.open)return d("Stores is locked, the little light's red. Can you unlock it from your end?");
+  if(['lab','radio','lock'].includes(step)&&!S.power)return d(`The ${ROOMS[step].n.toLowerCase()} door is dead. No power. The generator's south of the junction, it needs a fuse.`);
+  S.t+=4;if(step!=k)d(`I have to go through the ${ROOMS[step].n.toLowerCase()} for that.`);
+  arrive(step,c)}
+ function take(t){
+  const c=S.room;
+  if(/note\b|sign/.test(t)&&c=='galley'||/notebook|notes|book/.test(t)&&c=='lab'||/photo|picture/.test(t))return read(t);
+  if(/suit/.test(t)&&c=='lock')return suit();
+  if(S.cp)return slip(c=='stores'?'She closes her hand on the last fuse. It has a pulse.':'She reaches out. What she touches reaches back.');
+  if(/fuse/.test(t)||c=='stores'){
+   if(S.fuse)return d(S.power?"It's in the generator, doing its job.":'Already in my pocket.');
+   if(c!='stores')return d("No fuses here. They're kept in stores.");
+   S.fuse=true;S.t+=2;return d("Got it. Cold, hard, boring. A real fuse. I love it.")}
+  d("I'd rather not carry that.")}
+ function read(t){
+  const c=S.room;S.t+=1;
+  if(c=='galley'){S.seen.note=1;return d('It says: "COUNT THE ROOM BEFORE YOU TOUCH ANYTHING. IF ONE THING IS WRONG, GO BACK THE WAY YOU CAME." Signed Osei.',"She's a glaciologist. She doesn't do jokes.")}
+  if(c=='lab')return d(S.cp?"The notebook's the right shape. The pages are all one piece.":"\"It builds a room from what it hears about the room. It is very good. It always gets one thing wrong. It is getting better by listening.\"","Last page just says, \"It has started asking about us.\"");
+  if(c=='bunks'){S.seen.photo=1;return d("Photo of the crew by the crawler. Six of us, squinting.","Hang on. Who took it?")}
+  if(c=='radio')return d('Frequency dial, big switch. It wants four digits.');
+  d('Nothing to read here.')}
+ function use(t){
+  const c=S.room;
+  if(c=='lock'&&/suit|door|wheel|out/.test(t)||c=='lock')return suit();
+  if(S.cp)return slip(c=='gen'?'She pushes the fuse home. The slot swallows.':'She reaches out. What she touches reaches back.');
+  if(c=='gen'){
+   if(S.power)return d("It's running. Don't jinx it.");
+   if(!S.fuse)return d('It needs a fuse. Slot is empty. Stores had some, south of the galley.');
+   S.power=true;S.t+=5;o('i','A cough, a clatter, and then a long rising hum. Lights come up on your map, one room at a time.');
+   d("Ha! There she is. Oh, that's good. That's light.",`My sister ${me.sister} says I talk to machines more than people. She's right.`);
+   o('s','Power restored. Lab, radio and airlock doors released. Heat sensors online.');o('r','Occupants: 2');
+   d("Your end should have heat sensors now. How many people does it say?");S.wait='count';roam();return}
+  if(c=='radio')return S.signal?d("It's sent. They're coming."):d('Give me the four digits and I\'ll dial it. It was on a board in the lab, I think.');
+  if(/fuse/.test(t))return d(S.fuse?'It goes in the generator.':"I haven't got a fuse.");
+  d('How would I use that here?')}
+ function dial(n){
+  if(S.room!='radio')return d(`${n}. Got it. I'll need to be in the radio room to use it.`);
+  if(S.cp)return slip('She turns the dial. It turns back.');
+  if(S.signal)return d("They've already answered. Leave it.");
+  S.t+=4;
+  if(n==code){S.signal=true;o('i','Static. Static. Then a man, half asleep, very far away.');o('s','"Vik Depot. We have a crawler forty minutes out from you. One passenger? Have her suited and outside."');
+   return d("One passenger. Yes. God, yes. That's me.","Airlock's east of the junction. Get me there.")}
+  if(n==bad){o('i','The static clears at once, as if it had been waiting.');o('r','"Hello," says the radio, in her voice. "How many of you are there?"');S.slips=Math.min(2,S.slips+1);return d("Wrong number. Wrong number! I've switched it off. That board was a lie. It wasn't the real lab.")}
+  d(`${n}. Just static. Are you sure?`)}
+ function suit(){
+  if(S.cp)return slip('She lifts a suit from the rack. Something is already wearing it.');
+  if(!S.signal)return d(S.room=='lock'?"Nobody's coming yet. I'd freeze in ten minutes. We need the radio first.":'Suits are in the airlock.');
+  if(S.room!='lock')return d('Suits are in the airlock.');
+  S.fin=true;S.t=Math.max(S.t+30,330);S.second=null;
+  d("Suit's on. Opening up. Stay on the line, all right? Whatever happens, keep tal");
+  o('r','Signal lost.');o('i','Forty seconds of wind.');o('r','Signal restored on two lines.');
+  o('1',"Hello? You cut out. I'm outside, I can see headlights.");o('2',"Hello? You cut out. I'm outside, I can see headlights.");
+  o('i','On the mast camera, two figures stand on the ice. Same suit. Same height.');
+  o('1',"Who is that? Who is that on the line?");o('2',"That's not me. Listen to me. That is not me.");
+  o('s','The crawler carries one. It will take whoever you clear. You have time for three questions, asked to both. Ask about her, then type "clear 1" or "clear 2".')}
+ function finale(t){
+  const c=/\b(1|one|first)\b/.test(t),e=/\b(2|two|second)\b/.test(t);
+  if(/\b(both|everyone)\b/.test(t)&&!/\bask\b/.test(t))return finish('both','"Two passengers," says the driver. "Depot said one." But he is cold, and he makes room.','The crawler turns for home. Over the open line you hear them talking quietly in the back, comparing answers.','By the time they reach Vik Depot, they agree on everything.');
+  if(/\b(neither|nobody|none|no one)\b/.test(t))return finish('empty','You clear no one. The headlights wait nine minutes, then swing away across the ice.','One of the voices cries. The other listens carefully, and then cries the same way.');
+  const pickIt=/\b(clear|open|let|choose|pick|trust|take|save|send|board|believe|real)\b/.test(t)||/^(line |number )?(1|2|one|two)$/.test(t);
+  if(pickIt&&(c^e)){const n=c?1:2;
+   if(n==S.real){finish('morning','One figure climbs aboard. The other stays exactly where it is and lifts its hand a moment after she does.',
+     `At 07:40 your phone rings. A proper phone, a proper line. "It's me," says Dalca. "I'm drinking terrible coffee. ${me.dog} is going to lose his mind."`,
+     S.told===false?'"You told me there was one of us in there," she says. "Thank you for lying. Never do it again."':S.slips?'"It kept a bit of my sleeve," she says. "I keep thinking about what it\'ll make with that."':'"You never put me in the wrong room once," she says. "Not once."',
+     'You reach to switch off the terminal. A new record has opened by itself.');
+    o('s','Operator\'s room. One desk. One chair. One lamp. One door.');o('r','Look around. Count.');return}
+   return finish('guest',"One figure climbs aboard. The other runs after the crawler for a long time.",'"Thank you," says the passenger, warm and close to the microphone. "I would like to hear all about where you live."',`${learnt()} The other voice had it right.`)}
+  let k=/dog|pet/.test(t)?'dog':/sister|family|sibling/.test(t)?'sister':/job|work|before|used to|living|career/.test(t)?'job':null;
+  if(k){
+   if(S.asks<1)return o('r','The crawler is at the pad. No more questions. Clear 1 or 2.');
+   if(S.used[k])return o('s','You already asked that. Their answers are above.');
+   S.used[k]=1;S.asks--;
+   const say=(m,x)=>k=='dog'?(x?`The dog is called ${m}.`:`${m}. You know it's ${m}.`):k=='sister'?(x?`My sister's name is ${m}.`:`${m}. My sister is ${m}.`):(x?`I ${m}, before.`:`I ${m}. I told you that.`);
+   const know=learn.slice(0,S.slips).includes(k),ans=n=>say(n==S.real||know?me[k]:it[k],n==2);
+   o('1',ans(1));o('2',ans(2));
+   if(know)o('i','The same answer. It was listening closely, somewhere back there.');
+   return o('s',S.asks?`${S.asks} question${S.asks>1?'s':''} left.`:'No more time. Clear 1 or 2.')}
+  if(/hint|help/.test(t))return o('s','She told you things about herself tonight: her dog, her sister, her old job. Scroll up if you need to. Then clear 1 or 2, both, or neither.');
+  if(/file|record|room|station|count|how many/.test(t))return o('1',"We both know the station. Ask me about me.");
+  o('1','Please. Ask me something only I would know.');o('2','Please. Ask me something only I would know.')}
+ const learnt=()=>`Her dog was ${me.dog}. Her sister was ${me.sister}. She ${me.job}.`;
+ function hint(){
+  if(S.cp)return o('s','Compare every detail she gives with the record. Ask her to look again if she missed one.');
+  o('s',!S.seen.galley?'Send her east to the galley.':!S.seen.note?'There is a note on the galley fridge.':!S.open?'Stores is locked. You control the doors: type "unlock stores".':!S.fuse?'She needs a fuse from stores.':!S.power?'Take the fuse to the generator, south of the junction.':!S.signal?(S.seen.lab?'Radio room, north of the junction. Type the number from the lab whiteboard.':'The emergency frequency is on the lab whiteboard, north of the galley.'):'Get her to the airlock and have her put on a suit.')}
+ function ask(t){
+  if(/dog|pet/.test(t)){d(S.seen.galley?`${me.dog}. Twelve years old, afraid of toast.`:'I had one here. Long story. Later.');return 1}
+  if(/sister|family/.test(t)){d(S.power?`${me.sister}. Older. Thinks I'm in a warm office.`:"I've got a sister. She'd kill me for this.");return 1}
+  if(/\bjob\b|before this|your past|career/.test(t)){d(S.seen.junction?`I ${me.job}. I should have stuck to it.`:'Maintenance, here. Something quieter before.');return 1}
+  if(/osei|scientist/.test(t)){d('Osei ran the drilling. She stopped sleeping in the bunkroom near the end. Said it was "nearly right".');return 1}
+  if(/crew|others|everyone|anyone|alone/.test(t)){d('Everyone left in autumn. I thought I did too.');return 1}
+  if(/who are you|your name|dalca/.test(t)){d('Ioana Dalca, maintenance. If it hums, I fix it.');return 1}
+  if(/are you (ok|okay|alright|all right|hurt|cold)|how are you|you ok|scared|afraid|feel/.test(t)){d(S.slips?"No. Keep talking, though.":'Cold. Upright. Glad somebody answered.');return 1}
+  if(/copy|copies|creature|monster|what is it|what was that/.test(t)){d("I don't know what it is. I know it isn't good at counting.");return 1}
+  if(/hear|listen|noise|sound/.test(t)){d(S.cp?"Nothing. No, really nothing. I can't even hear the storm.":pick(['Wind. Pipes. Me.','The storm. And the pipes, ticking.']));return 1}
+  if(/\b(real|right room|sure)\b/.test(t)){d("It feels real. They all feel real. You're the one with the record.");return 1}
+  if(/where are you|what room|location/.test(t)){d(`The ${ROOMS[S.room].n.toLowerCase()}.`);return 1}
+  if(/storm|weather|outside|snow/.test(t)&&S.room!='lock'){d("Can't see past the glass. It's all white, and moving.");return 1}}
+ function roam(){S.second=S.power&&!S.cp&&!S.fin&&!S.end?pick(Object.keys(ROOMS).filter(k=>k!=S.room)):null}
+
+ function run(raw){
+  const t=raw.toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim(),c=S.room;
+  if(!t)return;
+  if(S.fin)return finale(t);
+  if(S.wait=='count'){S.wait=null;
+   if(/\b(2|two|another|someone else|somebody)\b/.test(t)){S.told=true;return d("Two.","Okay. Okay. Thank you for not lying. From now on I describe, you check. Every room.")}
+   if(/\b(1|one|just you|only you)\b/.test(t)){S.told=false;return d("One. Good. Then that's just the pipes I can hear, walking about.")}}
+  if(/^(help|commands|\?)$/.test(t)||/what can (i|you) (do|say|type)/.test(t))return o('s','Talk to her in plain words. Go to a room, look, take, use, read, go back, or ask her anything. You can also type "unlock" and a door, or "hint". Click a room on the map to see its record.');
+  if(/\bhint\b|stuck|what (now|next)|what should/.test(t))return hint();
+  if(/\bunlock\b|\bopen\b.*(stores|door)|release/.test(t)&&c!='lock'){
+   const k=Object.keys(ROOMS).find(k=>k!='lock'&&ROOMS[k].re.test(t))||(/airlock/.test(t)?'lock':'stores');
+   if(k=='stores'){if(S.open)return o('s','Stores is already unlocked.');S.open=true;o('s','Stores unlocked. Battery reserve used.');return d('Light went green. Hello, stores.')}
+   return o('s',S.power||['bunks','galley','junction','gen'].includes(k)?'That door is already open.':'No power to that door.')}
+  const num=t.match(/\b(\d{4})\b/)||t.match(/\b(\d) (\d) (\d) (\d)\b/);if(num)return dial(num.length>2?num.slice(1).join(''):num[1]);
+  if(c=='lock'&&/outside|go out|leave|exit|suit up|\bsuit\b/.test(t))return suit();
+  if(/\b(wrong|fake|not right|isn t right|isnt right|copy of|a copy|not the (real|right)|not real|doesn t match|doesnt match|mismatch|get out|leave|go back|back out|back away|step back|back|retreat|run)\b/.test(t)&&!/what|why|is (it|this)/.test(t))
+   {const dest=Object.keys(ROOMS).find(k=>ROOMS[k].re.test(t));if(dest&&dest!=c&&/back to|return/.test(t))return go(dest);return retreat()}
+  const verb=/\b(go|walk|move|head|enter|visit|return|proceed|continue|get to|try)\b/.test(t),dir=t.match(/\b(north|south|east|west)\b/)||t.match(/^(?:go )?([nsew])$/);
+  if(dir&&!/look|see|what/.test(t)){const w={n:'north',s:'south',e:'east',w:'west'}[dir[1]]||dir[1],k=ROOMS[c].ex[w];return k?go(k):d(`There's only wall to the ${w}.`)}
+  const dest=Object.keys(ROOMS).filter(k=>k!=c).find(k=>ROOMS[k].re.test(t))||(ROOMS[c].re.test(t)?c:null);
+  if(verb&&dest)return go(dest);
+  if(/\b(read|note|notebook|notes|photo|picture)\b/.test(t))return read(t);
+  if(/\b(take|grab|get|pick up|collect|pocket|fetch)\b/.test(t))return take(t);
+  if(/\b(use|insert|put|start|turn on|switch|fix|install|fit|plug|power|push|press|wear|call|dial|send|touch|open)\b/.test(t))return use(t);
+  const i=ROOMS[c].f.findIndex(f=>f[1].test(t));
+  if(i>=0){S.t+=1;return d(fact(i))}
+  if(/\b(look|see|describe|count|check|examine|search|inspect|around|again|l|x|what s there|whats there)\b/.test(t)){S.t+=1;return describe(true)}
+  if(ask(t))return;
+  if(/inventory|carrying|holding|pocket|^i$/.test(t))return d(S.fuse&&!S.power?'One fuse. One bad feeling.':'Gloves. A bad feeling.');
+  if(/file|record/.test(t))return o('s','Click any room on the map to see its record.');
+  if(/\bwait\b|hold on|stay/.test(t)){S.t+=5;return d('Waiting. I can do waiting.')}
+  if(/^(hi|hello|hey|yes|no|ok|okay|sorry|thanks|thank you|good|calm down|relax)\b/.test(t))return d(pick(["Okay. What do I do?","It helps, hearing from someone. What next?"]));
+  if(dest)return go(dest);
+  if(verb)return d('Where? Name a room.');
+  d(pick(["Say that another way? The line's bad.","I didn't get that. Tell me to look, go somewhere, or take something."]))}
+ function step(raw){
+  out=[];if(S.end)return out;const was=S.t;S.turns++;run(raw);
+  if(!S.end&&!S.fin){roam();
+   if(was<255&&S.t>=255&&!S.signal)o('s','04:15. Vik Depot stops listening at 05:00.');
+   if(S.t>=300&&!S.signal)finish('late','At five o\'clock Vik Depot closes its radio watch, as it does every night. The dial lights up. Nobody is there to hear it.','You stay on the line. She tells you about each room as she passes through it. After a while, every one is perfect.')}
+  return out}
+ function open(){out=[];
+  o('s','Night desk. Line 4 ringing. Station: Corrie, closed since autumn.');
+  d("Hello? Oh, thank God. Hello?","My name's Dalca. Maintenance. I just woke up in the bunkroom at Corrie and everyone's gone. The power's off and I can't see much.","You've got the map, right? I'll be your eyes. You tell me where to go.");
+  o('s','Type to talk to her. Try "look around", or "go to the galley".');return out}
+ return{S,step,open,me,exits:()=>Object.values(ROOMS[S.room].ex)}}
+</script>
+
+<script>
+{
+const $=i=>document.getElementById(i),store={get(k){try{return JSON.parse(localStorage.getItem('nightshift-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('nightshift-'+k,JSON.stringify(v))}catch{}}};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+$('flakes').innerHTML=Array.from({length:120},(_,i)=>`<circle cx="${(i*i*31+i*97)%900}" cy="${(i*89)%680-170}" r="${1+i%3*.7}" opacity="${.35+i%4*.15}"/>`).join('');
+$('cam').prepend($('scene').cloneNode(true));
+let G,seed,cmds=[],sel=null,queue=[],cur=null,timer=0,idle=0,nags=0,started=false,shown={};
+
+/* sound, all synthesised */
+let ac,master,muted=!!store.get('muted');
+function audio(){try{ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=muted?0:.5;master.connect(ac.destination);
+ const b=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),a=b.getChannelData(0);let l=0;for(let i=0;i<a.length;i++){l=(l+.03*(Math.random()*2-1))/1.03;a[i]=l*3.5}audio.noise=b;
+ const n=ac.createBufferSource();n.buffer=b;n.loop=true;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=420;const g=ac.createGain();g.gain.value=.22;n.connect(f).connect(g).connect(master);n.start();
+ const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=.09;lg.gain.value=230;lfo.connect(lg).connect(f.frequency);lfo.start();
+ for(const h of[48,48.7]){const s=ac.createOscillator(),v=ac.createGain();s.frequency.value=h;v.gain.value=.1;s.connect(v).connect(master);s.start()}}catch{ac=null}}
+function tone(h,len,vol,type='sine',to){if(!ac)return;const s=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;s.type=type;s.frequency.setValueAtTime(h,t);if(to)s.frequency.exponentialRampToValueAtTime(to,t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.connect(g).connect(master);s.start();s.stop(t+len)}
+function hiss(len,vol){if(!ac)return;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;s.buffer=audio.noise;f.type='bandpass';f.frequency.value=1700;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.connect(f).connect(g).connect(master);s.start(t,Math.random()*2,len)}
+const cue={r(){hiss(.7,2.4);tone(92,1.6,.4,'sawtooth',41)},d(){hiss(.12,.9)},1(){hiss(.12,.9)},2(){hiss(.2,1.2)},s(){tone(620,.07,.05,'square')},i(){tone(58,1.1,.35)},h(){tone(110,3,.35,'triangle',38);hiss(1.6,1.5)}};
+setInterval(()=>{if(started&&G&&G.S.slips&&!G.S.end&&!document.hidden){tone(55,.16,.5);setTimeout(()=>tone(48,.18,.4),190)}},1500);
+
+const who={d:'Dalca: ',1:'Line 1: ',2:'Line 2: ',y:'> '};
+function mk([k,t]){const p=document.createElement(k=='h'?'h3':'p');p.className=k;if(who[k]){const b=document.createElement('b');b.textContent=who[k];p.append(b)}const s=document.createElement('span');p.append(s);$('log').append(p);return s}
+const down=()=>{$('log').scrollTop=$('log').scrollHeight};
+function flush(){clearTimeout(timer);if(cur){cur.s.textContent=cur.t;cur=null}while(queue.length){const l=queue.shift();mk(l).textContent=l[1]}down();paint()}
+function next(){
+ if(cur){const n=cur;n.i+=2;n.s.textContent=n.t.slice(0,n.i);if(n.i%6==0)tone(n.k=='2'?210:240,.02,.02,'square');down();
+  if(n.i>=n.t.length){cur=null;timer=setTimeout(next,n.k=='r'||n.k=='i'?520:260)}else timer=setTimeout(next,/[.?!]/.test(n.t[n.i-1])?110:22);return}
+ const l=queue.shift();if(!l)return paint();
+ cue[l[0]]?.();cur={k:l[0],t:l[1],s:mk(l),i:0};next()}
+function show(lines,fast){queue.push(...lines);if(fast||calm)return flush();$('live').textContent=lines.map(l=>(who[l[0]]||'')+l[1]).join(' ');if(!cur){clearTimeout(timer);next()}paint()}
+function send(text){text=text.trim();if(!text||!G||G.S.end)return;flush();idle=0;cmds.push(text);const room=G.S.room;mk(['y',text]).textContent=text;tone(900,.03,.05,'square');const l=G.step(text);if(G.S.room!=room||G.S.cp)sel=null;show(l);save();
+ if(G.S.end){const e=store.get('ends')||[];if(!e.includes(G.S.end)){e.push(G.S.end);store.set('ends',e)}store.set('save',null);G.ends=e}}
+const save=()=>{if(G&&!G.S.end)store.set('save',{seed,cmds})};
+
+function paint(){
+ if(!G)return;const S=G.S,busy=!!(cur||queue.length);
+ $('clock').textContent=String(Math.floor(S.t/60)).padStart(2,'0')+':'+String(S.t%60).padStart(2,'0');
+ $('heat').textContent=S.fin?'Two lines':!S.power?'Sensors off':S.second?'2 occupants':'1 occupant';
+ $('cam').className=(S.power?'power ':'')+(S.fin?(S.end=='empty'||!S.end?'two':S.end=='both'?'':'one'):'');
+ const cx=k=>58+ROOMS[k].x*95,cy=k=>34+ROOMS[k].y*66,links=[];
+ for(const k in ROOMS)for(const j of Object.values(ROOMS[k].ex))if(k<j)links.push(`<path stroke="#5d8c8b" stroke-width="7" d="M${cx(k)} ${cy(k)}L${cx(j)} ${cy(j)}"/>`);
+ const at=sel||S.room,shut=k=>k=='stores'?!S.open:['lab','radio','lock'].includes(k)&&!S.power;
+ $('map').innerHTML=`<svg viewBox="8 6 386 188" role="group" aria-label="Station map">${links.join('')}${Object.keys(ROOMS).map(k=>`<g data-k="${k}" tabindex="0" role="button" aria-label="${ROOMS[k].n} record${k==S.room?', Dalca is here':''}${shut(k)?', door shut':''}" class="${shut(k)?'off ':''}${k==at?'sel':''}"><rect x="${cx(k)-41}" y="${cy(k)-24}" width="82" height="48" rx="5" style="${shut(k)?'fill:#0c2629':''}"/><text x="${cx(k)}" y="${cy(k)-3}">${ROOMS[k].n}</text>${k==S.room&&!S.fin?`<circle cx="${cx(k)}" cy="${cy(k)+12}" r="6" fill="#f3d9a4"/>`:''}${k==S.second?`<circle class="throb" cx="${cx(k)}" cy="${cy(k)+12}" r="6" fill="#ff6250"/>`:''}</g>`).join('')}</svg>`;
+ $('file').innerHTML=`<h3>${ROOMS[at].n} record</h3><dl>${ROOMS[at].f.map((f,i)=>`<dt>${f[0]}</dt><dd>${S.rec[at][i]}</dd>`).join('')}</dl><p>${at==S.room?'Surveyed when the station was built.':'She is in the '+ROOMS[S.room].n.toLowerCase()+'.'}</p>`;
+ let c;if(S.end)c=busy?[]:[['Work another shift','!new']];
+ else if(S.fin)c=[...(S.asks?[['Ask about her dog','ask about your dog'],['Ask about her sister','ask about your sister'],['Ask about her old job','ask about your old job']]:[]),['Clear 1','clear 1'],['Clear 2','clear 2']];
+ else c=[['Look again','look again'],...(S.prev?[['Back out','go back']]:[]),...G.exits().filter(k=>k!=S.prev).map(k=>[ROOMS[k].n,'go to the '+(k=='lock'?'airlock':ROOMS[k].n.toLowerCase())]),['Hint','hint']];
+ $('chips').innerHTML=c.map(([a,b])=>`<button data-c="${b}">${a}</button>`).join('');
+ if(S.end&&!busy&&!shown.end){shown.end=1;const e=G.ends||store.get('ends')||[S.end];mk(['s','']).textContent=`Ending: ${END[S.end]}. False rooms caught: ${S.caught}. False rooms entered: ${S.slips}. Endings found: ${e.length} of ${Object.keys(END).length}.\nThe rooms, the wrong details and the voices change every shift.`;down()}
+}
+function begin(s,old){clearTimeout(timer);queue=[];cur=null;shown={};sel=null;nags=0;$('log').textContent='';seed=s;cmds=[];G=Game(seed);started=true;
+ $('intro').hidden=true;$('desk').inert=false;
+ if(old){show(G.open(),true);for(const c of old){cmds.push(c);mk(['y',c]).textContent=c;for(const l of G.step(c))mk(l).textContent=l[1]}down();paint()}else show(G.open());
+ if(matchMedia('(hover:hover)').matches)$('say').focus()}
+const fresh=()=>begin(Math.floor(Math.random()*4e9));
+
+$('start').onclick=()=>{audio();fresh()};
+const sv=store.get('save');if(sv?.cmds?.length){$('resume').hidden=false;$('resume').onclick=()=>{audio();begin(sv.seed,sv.cmds)}}
+$('f').onsubmit=e=>{e.preventDefault();if(!$('say').value.trim())return flush();send($('say').value);$('say').value=''};
+let hi=0;$('say').onkeydown=e=>{if(e.key=='ArrowUp'||e.key=='ArrowDown'){e.preventDefault();hi=Math.max(0,Math.min(cmds.length,hi+(e.key=='ArrowUp'?1:-1)));$('say').value=hi?cmds[cmds.length-hi]:''}else hi=e.key=='Enter'?0:hi};
+$('chips').onclick=e=>{const c=e.target.dataset.c;if(c=='!new')fresh();else if(c)send(c)};
+$('log').onclick=()=>{if(!String(getSelection()))flush()};
+const choose=e=>{const g=e.target.closest('[data-k]');if(g){sel=g.dataset.k;paint();document.querySelector(`#map [data-k=${sel}]`)?.focus({preventScroll:true})}};
+$('map').onclick=choose;$('map').onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();choose(e)}};
+const mute=()=>{$('mute').textContent=muted?'Sound off':'Sound on';$('mute').setAttribute('aria-pressed',muted)};mute();
+$('mute').onclick=()=>{muted=!muted;store.set('muted',muted);if(!ac&&!muted)audio();if(master)master.gain.value=muted?0:.5;mute()};
+setInterval(()=>{if(!started||document.hidden||cur||queue.length||G.S.end||G.S.fin)return;if(++idle>=50&&nags<2){idle=0;show([['d',nags++?"I can hear you breathing. That is you, isn't it?":'Still there? Say something.']])}},1000);
+$('say').addEventListener('input',()=>{idle=0});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>started?{seed,cmds}:{});
+const boot=x=>{if(x?.seed!=null&&x.cmds)begin(x.seed,x.cmds)};hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>
